@@ -1,0 +1,16 @@
+# Godot 4 generated files
+.godot/
+.import/
+export.cfg
+export_presets.cfg
+*.tmp
+
+# Exported builds
+export/
+build/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
