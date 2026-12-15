@@ -206,7 +206,7 @@ func _draw_pillars_and_torches() -> void:
 	_brazier(W - 258.0, 4.0)
 	# chains from top corners
 	for side in [0.0, 1.0]:
-		var x0 := 30.0 + side * (W - 60.0)
+		var x0: float = 30.0 + float(side) * (W - 60.0)
 		var dir := 1.0 if side < 0.5 else -1.0
 		for i in 9:
 			var p0 := Vector2(x0 + dir * float(i) * 26.0, float(i) * float(i) * 0.55)
