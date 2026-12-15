@@ -3,7 +3,7 @@ extends Node2D
 ## Energy projectile fired by a fighter's special move. Draws itself as a
 ## glowing orb with a fading trail. Collision is resolved by the game (main).
 
-var owner = null  # Fighter (untyped to avoid cyclic class refs)
+var source = null  # Fighter (untyped to avoid cyclic class refs)
 var game = null   # Main
 var dir: int = 1
 var speed: float = 520.0

@@ -103,7 +103,7 @@ func _draw_temple() -> void:
 	draw_rect(Rect2(cx - 40, 298, 80, 18), stone, true)
 	# two obelisks with glowing tips
 	for sx in [-1.0, 1.0]:
-		var bx := cx + sx * 150.0
+		var bx: float = cx + float(sx) * 150.0
 		var ob := PackedVector2Array([
 			Vector2(bx - 13, 436), Vector2(bx + 13, 436), Vector2(bx + 7, 330), Vector2(bx, 314), Vector2(bx - 7, 330),
 		])

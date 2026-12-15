@@ -760,7 +760,7 @@ func _trigger_fatality() -> void:
 	var winner_f = fighters[match_winner]
 	var dir := 1 if loser.position.x >= winner_f.position.x else -1
 	loser.begin_final_fall(dir)
-	var chest := loser.position + Vector2(float(dir) * 10.0, -90.0)
+	var chest: Vector2 = loser.position + Vector2(float(dir) * 10.0, -90.0)
 	fx.burst(chest, Color(0.75, 0.08, 0.06), 90, 520.0, 1.1, 5.0, 1000.0)
 	fx.burst(chest, Color(1.0, 0.75, 0.25), 40, 420.0, 0.7, 4.0, 700.0)
 	fx.burst(loser.position + Vector2(0, -140), Color(0.9, 0.15, 0.1), 50, 380.0, 1.3, 6.0, 1100.0)
@@ -822,10 +822,10 @@ func on_projectile_moved(proj) -> void:
 	for q in projectiles.duplicate():
 		if q == proj or q.dead or not is_instance_valid(q):
 			continue
-		if q.owner == proj.owner:
+		if q.source == proj.source:
 			continue
 		if proj.position.distance_to(q.position) < proj.radius + q.radius + 6.0:
-			var mid := (proj.position + q.position) * 0.5
+			var mid: Vector2 = (proj.position + q.position) * 0.5
 			fx.burst(mid, Color(1, 0.85, 0.4), 26, 380.0, 0.5, 4.0, 500.0)
 			fx.burst(mid, proj.color, 18, 300.0, 0.6, 5.0, 600.0)
 			play_sfx("block", -2.0, 1.3)
@@ -835,7 +835,7 @@ func on_projectile_moved(proj) -> void:
 			return
 	if game_state != "fight":
 		return
-	var target = fighters[1 - int(proj.owner.player_index)]
+	var target = fighters[1 - int(proj.source.player_index)]
 	# warn AI about incoming projectile
 	var dx: float = proj.position.x - target.position.x
 	if absf(dx) < 280.0 and signf(dx) == float(-proj.dir) * -1.0:
@@ -846,8 +846,8 @@ func on_projectile_moved(proj) -> void:
 	var closest := Vector2(clampf(proj.position.x, rect.position.x, rect.position.x + rect.size.x),
 		clampf(proj.position.y, rect.position.y, rect.position.y + rect.size.y))
 	if closest.distance_to(proj.position) <= proj.radius:
-		var dmg := _scaled_damage(proj.owner, int(proj.damage))
-		_apply_hit(proj.owner, target, "special", dmg, int(proj.dir), proj.position)
+		var dmg := _scaled_damage(proj.source, int(proj.damage))
+		_apply_hit(proj.source, target, "special", dmg, int(proj.dir), proj.position)
 		proj.kill()
 
 

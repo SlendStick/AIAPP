@@ -336,7 +336,7 @@ func _update_facing(allow: bool) -> void:
 		return
 	if state == "attack":
 		return
-	var dx := opponent.position.x - position.x
+	var dx: float = opponent.position.x - position.x
 	if absf(dx) > 2.0:
 		facing = 1 if dx > 0.0 else -1
 
@@ -436,7 +436,7 @@ func _try_hit(data: Dictionary) -> bool:
 	var reach := float(data["reach"])
 	var hgt := float(data["height"]) * height_scale()
 	var hh := float(data["h"]) * height_scale()
-	var x0 := position.x + float(facing) * 10.0
+	var x0: float = position.x + float(facing) * 10.0
 	if facing < 0:
 		x0 -= reach
 	var atk_rect := Rect2(x0, position.y - hgt - hh * 0.5, reach, hh)
@@ -450,7 +450,7 @@ func _spawn_projectile() -> void:
 	if game == null:
 		return
 	var proj := FighterProjectile.new()
-	proj.owner = self
+	proj.source = self
 	proj.game = game
 	proj.dir = facing
 	proj.speed = float(cfg.get("proj_speed", 520.0))
@@ -492,7 +492,7 @@ func _separate_from_opponent() -> void:
 	var dy := absf(position.y - opponent.position.y)
 	if dy > 130.0:
 		return
-	var dx := position.x - opponent.position.x
+	var dx: float = position.x - opponent.position.x
 	var min_dist := 56.0
 	if absf(dx) < min_dist:
 		var dir := signf(dx)
