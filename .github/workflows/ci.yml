@@ -128,6 +128,7 @@ jobs:
             exit 1
           fi
           echo "Demo OK: $RESULT"
+          echo "::notice title=Game demo finished::$RESULT"
 
       - name: Upload Godot logs
         if: always()
