@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b16" />
+  <title>NEON CLASH — арена бойцов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="NEON CLASH — главная"><span class="brand-mark">N</span><span>NEON<span class="brand-light">CLASH</span></span></a>
+      <div class="topbar-center"><span class="live-dot"></span> АРКАДНЫЙ РЕЖИМ <span class="topbar-divider">/</span> <span id="mode-label">ТРЕНИРОВКА</span></div>
+      <button class="icon-button sound-button" id="sound-toggle" aria-label="Звук включён" title="Звук"><span class="sound-icon">♫</span><span class="sound-state">ЗВУК ВКЛ</span></button>
+    </header>
+
+    <section class="game-stage" aria-label="Игровая арена">
+      <div class="stage-grain"></div>
+      <div class="stage-vignette"></div>
+      <div class="stage-heading"><span>НЕОНОВЫЙ РАЙОН · СЕКТОР 09</span><span class="stage-coordinate">55°45' N&nbsp; 37°37' E</span></div>
+      <div class="hud">
+        <div class="fighter-hud left-hud">
+          <div class="fighter-meta"><span class="fighter-number">01</span><span class="fighter-name" id="left-name">ВЕКТОР</span><span class="fighter-status" id="left-status">ГОТОВ К БОЮ</span></div>
+          <div class="health-track"><div class="health-fill health-blue" id="left-health"></div><div class="health-shine"></div></div>
+          <div class="meter-track"><div class="meter-fill meter-blue" id="left-meter"></div></div>
+        </div>
+        <div class="round-display"><div class="round-caption">РАУНД</div><div class="round-number">01</div></div>
+        <div class="fighter-hud right-hud">
+          <div class="fighter-meta"><span class="fighter-status" id="right-status">БОЕВОЙ ИИ</span><span class="fighter-name" id="right-name">ФАНТОМ</span><span class="fighter-number">02</span></div>
+          <div class="health-track"><div class="health-fill health-pink" id="right-health"></div><div class="health-shine"></div></div>
+          <div class="meter-track"><div class="meter-fill meter-pink" id="right-meter"></div></div>
+        </div>
+      </div>
+      <div class="timer" id="timer"><span class="timer-line"></span>99<span class="timer-suffix">″</span></div>
+      <div class="combo-label" id="combo-label">3 УДАРА</div>
+      <canvas id="game" width="1000" height="560" aria-label="Файтинговая игра NEON CLASH"></canvas>
+      <div class="stage-bottom"><span><i class="key-indicator"></i> СИСТЕМА БОЯ АКТИВНА</span><span class="stage-version">NC // 01.09</span></div>
+
+      <div class="intro-screen" id="intro-screen">
+        <div class="intro-kicker"><span class="kicker-line"></span> УЛИЧНЫЕ БОИ БУДУЩЕГО <span class="kicker-line"></span></div>
+        <h1>NEON<br><em>CLASH</em></h1>
+        <p class="intro-copy">Два бойца. Одна арена.<br>Кто останется в свете неона?</p>
+        <div class="intro-actions"><button class="primary-button" id="start-button"><span>НАЧАТЬ БОЙ</span><b>↗</b></button><button class="secondary-button" id="how-button">КАК ИГРАТЬ <span>↓</span></button></div>
+        <div class="intro-foot"><span class="pulse-ring"></span> ОЖИДАНИЕ БОЙЦА</div>
+      </div>
+
+      <div class="result-screen hidden" id="result-screen">
+        <div class="result-kicker">БОЙ ОКОНЧЕН</div><h2 id="result-title">ПОБЕДА</h2><p id="result-copy">Арена помнит твое имя.</p><button class="primary-button" id="rematch-button"><span>РЕВАНШ</span><b>↻</b></button>
+      </div>
+
+      <button class="pause-button hidden" id="pause-button" title="Пауза (P)">Ⅱ</button>
+      <div class="pause-overlay hidden" id="pause-overlay"><div class="pause-card"><span class="pause-kicker">NEON CLASH</span><h2>ПАУЗА</h2><p>Переведи дух. Арена подождёт.</p><button class="primary-button" id="resume-button"><span>ПРОДОЛЖИТЬ</span><b>▶</b></button></div></div>
+    </section>
+
+    <section class="below-stage">
+      <div class="controls-card" id="controls-card">
+        <div class="section-label"><span class="section-index">01</span><span>УПРАВЛЕНИЕ</span><span class="section-rule"></span><button class="mode-switch" id="mode-switch"><span class="mode-dot"></span> ИГРА ПРОТИВ ИИ <span class="switch-arrows">⇄</span></button></div>
+        <div class="control-columns">
+          <div class="control-player"><div class="control-title"><span class="control-avatar avatar-blue">V</span><div><b>ИГРОК 1</b><small>ВЕКТОР · БЫСТРЫЙ</small></div></div><div class="key-groups"><div class="movement-keys"><span class="key-spacer"></span><kbd>W</kbd><span class="key-spacer"></span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><div class="action-keys"><span><kbd>F</kbd><small>УДАР</small></span><span><kbd>G</kbd><small>ТЯЖЁЛЫЙ</small></span><span><kbd>H</kbd><small>РЫВОК</small></span></div></div></div>
+          <div class="controls-divider"><span>VS</span></div>
+          <div class="control-player right-controls"><div class="control-title"><span class="control-avatar avatar-pink">P</span><div><b id="player2-label">БОЕВОЙ ИИ</b><small>ФАНТОМ · ТЕХНИЧНЫЙ</small></div></div><div class="key-groups"><div class="movement-keys arrow-keys"><span class="key-spacer"></span><kbd>↑</kbd><span class="key-spacer"></span><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div><div class="action-keys"><span><kbd>J</kbd><small>УДАР</small></span><span><kbd>K</kbd><small>ТЯЖЁЛЫЙ</small></span><span><kbd>L</kbd><small>РЫВОК</small></span></div></div></div>
+        </div>
+        <div class="control-hint"><span>SPACE</span> БЛОК <span class="hint-separator">·</span> <span>SHIFT</span> СПЕЦПРИЁМ <span class="hint-separator">·</span> <span>P</span> ПАУЗА <span class="hint-separator">·</span> <span>ENTER</span> БЫСТРЫЙ СТАРТ</div>
+      </div>
+      <footer class="footer"><span>NEON CLASH <span class="footer-muted">© 2094</span></span><span>СОЗДАНО ДЛЯ ТЕХ, КТО НЕ СДАЁТСЯ</span><span class="footer-right">УФА · РОССИЯ <span class="footer-star">✳</span></span></footer>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
