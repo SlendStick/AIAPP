@@ -1,0 +1,12 @@
+# gdtoolkit lint config for Mortal Clash.
+# We keep the checks that catch real problems (parsing is done by gdparse,
+# unused names, etc.) and relax purely stylistic limits for this codebase.
+# 700 leaves room for long UI/help text literals.
+max-line-length: 700
+max-file-lines: 1500
+max-returns: 12
+function-arguments-number: 12
+disable:
+  - class-definitions-order
+  - no-elif-return
+  - no-else-return

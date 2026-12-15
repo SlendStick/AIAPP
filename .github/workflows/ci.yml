@@ -1,0 +1,140 @@
+name: CI
+
+# Checks every push / pull request:
+#  1. validate-scripts  — parse (gdparse) + lint (gdlint) all GDScript files
+#  2. godot-headless-run — download Godot, import the project headlessly,
+#     then actually RUN the game (AI vs AI demo mode, self-quits after ~30s)
+#     and fail if the log contains script/resource errors or no DEMO_RESULT.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.3-stable"
+
+jobs:
+  validate-scripts:
+    name: Validate GDScript (gdparse + gdlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install gdtoolkit
+        run: pip install --disable-pip-version-check gdtoolkit
+
+      - name: Parse all GDScript files
+        run: |
+          set -e
+          for f in scripts/*.gd; do
+            echo "Checking $f"
+            gdparse "$f" > /dev/null
+          done
+          echo "gdparse: all scripts OK"
+
+      - name: Lint GDScript (config in gdlintrc)
+        run: gdlint scripts/*.gd
+
+  godot-headless-run:
+    name: Godot headless import + run game demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      demo_result: ${{ steps.demo.outputs.demo_result }}
+      log_tail: ${{ steps.demo.outputs.log_tail }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot binary
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-bin
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Download Godot ${{ env.GODOT_VERSION }}
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          BIN_DIR="$RUNNER_TEMP/godot-bin"
+          mkdir -p "$BIN_DIR"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$BIN_DIR"
+          chmod +x "$BIN_DIR/Godot_v${GODOT_VERSION}_linux.x86_64"
+
+      - name: Link godot binary
+        run: |
+          set -e
+          ln -sf "$RUNNER_TEMP/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot-bin/godot"
+          "$RUNNER_TEMP/godot-bin/godot" --version
+
+      - name: Import project (headless editor)
+        id: import
+        run: |
+          BIN="$RUNNER_TEMP/godot-bin/godot"
+          set +e
+          timeout 300 "$BIN" --headless --import --path . > import.log 2>&1
+          CODE=$?
+          cat import.log
+          echo "Godot import exit code: $CODE"
+          ERRORS=$(grep -E "SCRIPT ERROR|Parse Error|Failed to load resource|Failed loading resource|Identifier .* not declared|Invalid call|Invalid set index" import.log || true)
+          if [ -n "$ERRORS" ]; then
+            echo "$ERRORS" | while IFS= read -r line; do echo "::error title=Godot import::$line"; done
+            exit 1
+          fi
+          if [ "$CODE" -ne 0 ]; then
+            echo "::error::Godot import failed with exit code $CODE"
+            exit 1
+          fi
+          echo "Import OK"
+
+      - name: Run game demo (AI vs AI, self-quits after ~30s)
+        id: demo
+        run: |
+          BIN="$RUNNER_TEMP/godot-bin/godot"
+          set +e
+          timeout 150 "$BIN" --headless --path . -- --demo > demo.log 2>&1
+          CODE=$?
+          cat demo.log
+          RESULT=$(grep "DEMO_RESULT" demo.log | tail -n 1 || true)
+          echo "demo_result=$RESULT" >> "$GITHUB_OUTPUT"
+          { echo "log_tail<<EOF_DEMO_LOG"; tail -n 60 demo.log; echo "EOF_DEMO_LOG"; } >> "$GITHUB_OUTPUT"
+          { echo '### Godot demo run'; echo "exit code: $CODE"; echo '```'; tail -n 80 demo.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          ERRORS=$(grep -E "SCRIPT ERROR|Parse Error|Failed to load resource|Failed loading resource|Identifier .* not declared|Invalid call|Invalid set index|nonexistent function" demo.log || true)
+          if [ -n "$ERRORS" ]; then
+            echo "$ERRORS" | while IFS= read -r line; do echo "::error title=Godot run::$line"; done
+            exit 1
+          fi
+          if [ "$CODE" -ne 0 ]; then
+            echo "::error::Godot demo exited with code $CODE (124 = timeout, game hung)"
+            exit 1
+          fi
+          if [ -z "$RESULT" ]; then
+            echo "::error::DEMO_RESULT missing - the demo did not finish"
+            exit 1
+          fi
+          echo "Demo OK: $RESULT"
+
+      - name: Upload Godot logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-logs
+          path: |
+            import.log
+            demo.log
+          if-no-files-found: ignore
