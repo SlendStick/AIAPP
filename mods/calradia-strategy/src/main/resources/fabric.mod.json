@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "calradia-strategy",
+  "version": "${version}",
+  "name": "Calradia Strategy",
+  "description": "Стратегическая карта Calradia: поселения, лорды и армии, которые ходят сами.",
+  "authors": ["SlendStick"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.calradia.strategy.CalradiaStrategy"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
