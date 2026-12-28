@@ -1,0 +1,59 @@
+{
+  "name": "Calradia Craft (Mount & Blade для Minecraft)",
+  "minecraft": "1.21.1",
+  "loader": "fabric",
+  "notes": "slug — идентификатор на Modrinth. Скрипт проверяет каждый slug при сборке; неверные помечаются как ошибки. Mount & Craft есть только на CurseForge — ставится вручную (см. README).",
+  "groups": {
+    "combat": [
+      {"slug": "better-combat", "why": "направленные рукопашные атаки, moveset под оружие"},
+      {"slug": "better-mob-combat", "why": "анимированное оружие у мобов (формации NPC)"},
+      {"slug": "horse-combat-controls", "why": "управление конём в бою, атака с седла"},
+      {"slug": "open-third-person", "why": "свободная камера от 3-го лица"},
+      {"slug": "combat-roll", "why": "перекаты (уклонение)"}
+    ],
+    "mounts": [
+      {"slug": "horse-expert", "why": "скрытые статы коней"},
+      {"slug": "craftable-horse-armour-and-saddle", "why": "конская броня и седло"},
+      {"slug": "callable-horses", "why": "призыв коня"},
+      {"slug": "nifty-carts", "why": "повозки/обозы"}
+    ],
+    "army": [
+      {"slug": "hundred-years-warfare", "why": "юниты, вербовка, RTS-командование, осадные машины"}
+    ],
+    "ranged": [
+      {"slug": "timeless-and-classics-zero", "why": "луки, арбалеты, огнестрел"}
+    ],
+    "settlements": [
+      {"slug": "minecolonies", "why": "города и жители"},
+      {"slug": "minocraft-medieval-gates", "why": "средневековые ворота"}
+    ],
+    "crafting": [
+      {"slug": "tinkers-construct", "why": "части оружия и прочность"},
+      {"slug": "simply-swords", "why": "дополнительное оружие"}
+    ],
+    "rpg": [
+      {"slug": "reskillable-reimagined", "why": "навыки и атрибуты"}
+    ],
+    "npc_quests": [
+      {"slug": "customnpcs-unofficial", "why": "NPC, диалоги, квесты (лорды, торговцы)"}
+    ],
+    "map": [
+      {"slug": "xaeros-minimap", "why": "карта/миникарта"}
+    ],
+    "libraries": [
+      {"slug": "fabric-api", "why": "обязательная библиотека Fabric"},
+      {"slug": "cloth-config", "why": "конфиги модов"},
+      {"slug": "geckolib", "why": "анимации"},
+      {"slug": "player-animation-library", "why": "анимации игрока"}
+    ]
+  },
+  "custom_mods_todo": [
+    "Стратегическая карта Calradia с движением армий",
+    "Дипломатия фракций (союзы, войны, вассалитет)",
+    "Турниры (арена, бракеты, ставки)",
+    "Пленники (захват, побег, обмен)",
+    "Кузница (сборка оружия из частей)",
+    "Выносливость, копейный укол, идеальное парирование",
+    "Осадные орудия по дуге и разрушение стен"
+  ]
+}
